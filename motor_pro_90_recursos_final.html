@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Motor Pro - Terminal de Diagnóstico Automotriz</title>
+
+<style>
+/* CONFIGURACIÓN BASE - RENDIMIENTO ULTRA FLUIDO */
+body {
+    font-family: 'Consolas', 'Courier New', Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+    background: #060709;
+    color: #00ffcc;
+    overflow-x: hidden;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    will-change: transform;
+    transform: translateZ(0);
+}
+
+/* HEADER CON BRILLO NEÓN OPTIMIZADO */
+header {
+    text-align: center;
+    padding: 25px 20px;
+    background: #0d0e12;
+    border-bottom: 2px solid #f97316;
+}
+
+header h1 {
+    margin: 0;
+    font-size: 28px;
+    color: #fff;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    animation: pulsoNeon 3.5s infinite ease-in-out;
+}
+
+header p {
+    margin: 8px 0 0 0;
+    font-size: 14px;
+    color: #f97316;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+@keyframes pulsoNeon {
+    0%, 100% { text-shadow: 0 0 5px #f97316, 0 0 15px #eab308; opacity: 0.9; }
+    50% { text-shadow: 0 0 18px #f97316, 0 0 28px #ff0000; opacity: 1; }
+}
+
+/* PANEL CENTRAL / GRID DE MENÚ */
+.dashboard {
+    max-width: 950px;
+    width: 92%;
+    margin: 35px auto;
+    background: #0d0e12;
+    border: 1px solid #2a2f3a;
+    border-radius: 14px;
+    padding: 30px;
+    text-align: center;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+}
+
+.dashboard h2 {
+    color: #ffffff;
+    font-size: 16px;
+    margin-bottom: 30px;
+    letter-spacing: 0.5px;
+    font-family: Arial, sans-serif;
+    font-weight: normal;
+}
+
+/* GRID DE 6 BOTONES PERFECTAMENTE DISTRIBUIDOS */
+.grid-servicios {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 18px;
+}
+
+.btn-diagnostico {
+    background: #161920;
+    color: #fff;
+    border: 2px solid #f97316;
+    padding: 20px 12px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: bold;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
+}
+
+.btn-diagnostico:hover {
+    background: #f97316;
+    color: #060709;
+    transform: translateY(-3px);
+    box-shadow: 0 4px 15px rgba(249, 115, 22, 0.4);
+}
+
+/* VENTANAS EMERGENTES */
+.ventana-emergente {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(6, 7, 9, 0.96);
+    z-index: 1000;
+    justify-content: center;
+    align-items: center;
+    will-change: opacity;
+}
+
+/* CONTENIDO POPUP CON BARRA DE SCROLL FLUIDA */
+.contenido-popup {
+    background: #161920;
+    border: 2px solid #eab308;
+    width: 92%;
+    max-width: 750px;
+    height: 85vh;
+    border-radius: 12px;
+    padding: 25px;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.7);
+}
+
+.btn-cerrar {
+    position: absolute;
+    top: 18px;
+    right: 18px;
+    background: #ff0055;
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 34px;
+    height: 34px;
+    font-weight: bold;
+    cursor: pointer;
+    z-index: 10;
+    font-size: 14px;
+    transition: background 0.2s;
+}
+
+.btn-cerrar:hover {
+    background: #d00045;
+}
+
+.contenido-popup h2 {
+    color: #fff;
+    margin-top: 0;
+    margin-bottom: 18px;
+    border-bottom: 2px solid #eab308;
+    padding-bottom: 10px;
+    text-transform: uppercase;
+    font-size: 16px;
+    letter-spacing: 0.5px;
+}
+
+/* SISTEMA DE 2 BOTONES INTERNOS */
+.contenedor-pestanas {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+.tab-btn {
+    background: #0d0e12;
+    color: #9ca3af;
+    border: 1px solid #2a2f3a;
+    padding: 14px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 12px;
+    text-transform: uppercase;
+    border-radius: 6px;
+    flex: 1;
+    transition: background 0.2s, color 0.2s;
+}
+
+.tab-btn.activo {
+    background: #eab308;
+    color: #060709;
+    border-color: #eab308;
+}
+
+/* CUERPOS DE PESTAÑAS */
+.cuerpo-tab {
+    display: none;
+    overflow-y: auto;
+    flex: 1;
+    background: #0d0e12;
+    padding: 18px;
+    border-radius: 8px;
+    border: 1px solid #2a2f3a;
+    -webkit-overflow-scrolling: touch;
+}
+
+.cuerpo-tab.activo {
+    display: block;
+}
+
+.cuerpo-tab p {
+    color: #d1d5db;
+    line-height: 1.7;
+    font-size: 14.5px;
+    margin-bottom: 18px;
+    text-align: justify;
+}
+
+/* FORMATO DE LISTADO DE RECURSOS (15 por popup) */
+.bloque-recurso {
+    background: #161920;
+    border: 1px solid #2a2f3a;
+    border-radius: 8px;
+    padding: 18px;
+    margin-bottom: 22px;
+    text-align: left;
+}
+
+.bloque-recurso h4 {
+    margin: 0 0 14px 0;
+    color: #fff;
+    font-size: 14px;
+    line-height: 1.4;
+    letter-spacing: 0.3px;
+}
+
+.bloque-recurso .contenedor-img {
+    width: 100%;
+    max-height: 240px;
+    overflow: hidden;
+    border-radius: 6px;
+    margin-bottom: 14px;
+    border: 1px solid #3f4452;
+}
+
+.bloque-recurso img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.bloque-recurso .link-accion {
+    display: inline-block;
+    color: #00ffcc;
+    text-decoration: none;
+    font-weight: bold;
+    font-size: 13px;
+    border: 1px solid #00ffcc;
+    padding: 10px 16px;
+    border-radius: 4px;
+    transition: all 0.2s;
+    background: transparent;
+}
+
+.bloque-recurso .link-accion:hover {
+    background: #00ffcc;
+    color: #060709;
+    box-shadow: 0 0 10px rgba(0, 255, 204, 0.4);
+}
+
+/* FOOTER */
+footer {
+    text-align: center;
+    padding: 20px;
+    background: #0d0e12;
+    border-top: 1px solid #161920;
+    color: #4b5563;
+    font-size: 12px;
+    letter-spacing: 0.5px;
+}
+
+*{
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+</style>
+</head>
+<body>
+
+<header>
+    <h1>Servicio de Motor Pro</h1>
+    <p>Panel Central de Diagnóstico Mecánico Automotriz</p>
+</header>
+
+<div class="dashboard">
+    <h2>Selecciona el sistema del vehículo que deseas inspeccionar para abrir la terminal técnica:</h2>
+    
+    <div class="grid-servicios">
+        <button class="btn-diagnostico" onclick="abrirPopUp('pop-scan')">💻 1. Diagnóstico ECU</button>
+        <button class="btn-diagnostico" onclick="abrirPopUp('pop-reparacion')">🔧 2. Bloque Motor</button>
+        <button class="btn-diagnostico" onclick="abrirPopUp('pop-distribucion')">⛓️ 3. Sincronización</button>
+        <button class="btn-diagnostico" onclick="abrirPopUp('pop-frenos')">🛑 4. Sistema Frenos</button>
+        <button class="btn-diagnostico" onclick="abrirPopUp('pop-taller')">📋 5. Info del Taller</button>
+        <button class="btn-diagnostico" onclick="abrirPopUp('pop-emergencia')">🚨 6. Soporte SOS</button>
+    </div>
+</div>
+
+<!-- MÓDULO 1: DIAGNÓSTICO ECU AUTOMOTRIZ -->
+<div id="pop-scan" class="ventana-emergente">
+    <div class="contenido-popup">
+        <button class="btn-cerrar" onclick="cerrarPopUp('pop-scan')">X</button>
+        <h2>Módulo 1: Diagnóstico ECU Automotriz</h2>
+        <div class="contenedor-pestanas">
+            <button id="btn-t1-txt" class="tab-btn activo" onclick="cambiarTab('pop-scan', 't1-txt', 'btn-t1-txt')">📝 Ver Texto Técnico</button>
+            <button id="btn-t1-img" class="tab-btn" onclick="cambiarTab('pop-scan', 't1-img', 'btn-t1-img')">📸 Tutoriales e Imágenes (15)</button>
+        </div>
+        <div id="t1-txt" class="cuerpo-tab activo">
+            <p>El diagnóstico electrónico mediante el escaneo de la ECU se ha transformado en el punto de partida obligatorio para cualquier reparación en el taller moderno. Al conectar la interfaz OBD2 al puerto del coche, interrogamos a la computadora central, la cual almacena un registro milimétrico de cada anomalía detectada por los sensores distribuidos en el bloque del motor.</p>
+            <p>Cuando el testigo amarillo del 'Check Engine' parpadea en el salpicadero, el vehículo nos está advirtiendo que un parámetro operativo ha superado los márgenes seguros de tolerancia. Esto altera directamente la mezcla estequiométrica de aire y gasolina, provocando tirones molestos al acelerar o un ralentí completamente inestable.</p>
+            <p>Una de las mayores ventajas de los escáneres profesionales es la capacidad de analizar datos en flujo real y congelados (Freeze Frame). Esto nos permite capturar el estado exacto del motor (las revoluciones, la temperatura del refrigerante y la carga del motor) en el milisegundo preciso en que ocurrió la falla.</p>
+            <p>Para cerrar el ciclo de escaneo, es indispensable realizar una prueba de manejo para que los monitores internos de la ECU completen sus ciclos de verificación y certifiquen que la corrección fue real, evitando sorpresas molestas o devoluciones inesperadas por garantías mal ejecutadas.</p>
+        </div>
+        
+        <div id="t1-img" class="cuerpo-tab">
+            <div class="bloque-recurso">
+                <h4>Ref 1. Lectura de Códigos de Falla OBD2</h4>
+                <div class="contenedor-img"><img src="https://images.unsplash.com/photo-1517524206127-48bbd363f3d7?q=80&w=500" alt="Lectura de Códigos de Falla OBD2"></div>
+                <a href="https://www.youtube.com/watch?v=g7z-ybMAD3I" target="_blank" class="link-accion">▶️ Ver Video Tutorial de Apoyo</a>
+            </div>
+            <div class="bloque-recurso">
+                <h4>Ref 2. Análisis de Datos en Vivo con Escáner</h4>
+                <div class="contenedor-img"><img src="https://images.unsplash.com/photo-1507679799987-c73779587ccf?q=80&w=500" alt="Análisis de Datos en Vivo con Escáner"></div>
+                <a href="https://www.youtube.com/watch?v=BFBp8BaG2hs" target="_blank" class="link-accion">▶️ Ver Video Tutorial de Apoyo</a>
+            </div>
+            <div class="bloque-recurso">
+                <h4>Ref 3. Uso del Osciloscopio Automotriz</h4>
+                <div class="contenedor-img"><img src="https://images.unsplash.com/photo-1619642751034-765dfdf7c58e?q=80&w=500" alt="Uso del Osciloscopio Automotriz"></div>
+                <a href="https://www.youtube.com/watch?v=vbAJU9LBy-I" target="_blank" class="link-accion">▶️ Ver Video Tutorial de Apoyo</a>
+            </div>
+            <div class="bloque-recurso">
+                <h4>Ref 4. Comprobación del Sensor MAF</h4>
+                <div class="contenedor-img"><img src="https://images.unsplash.com/photo-1541899481282-d53bffe3c35d?q=80&w=500" alt="Comprobación del Sensor MAF"></div>
+                <a href="https://www.youtube.com/watch?v=ekS8MGrvk_s" target="_blank" class="link-accion">▶️ Ver Video Tutorial de Apoyo</a>
+            </div>
+            <div class="bloque-recurso">
+                <h4>Ref 5. Diagnóstico del Sensor Map</h4>
+                <div class="contenedor-img"><img src="https://images.unsplash.com/photo-1617650728468-8581e439c864?q=80&w=500" alt="Diagnóstico del Sensor Map"></div>
+                <a href="https://www.youtube.com/watch?v=phVR95LdHsU" target="_blank" class="link-accion">▶️ Ver Video Tutorial de Apoyo</a>
+            </div>
+            <div class="bloque-recurso">
+                <h4>Ref 6. Verificación de la Sonda Lambda (Oxígeno)</h4>
+                <div class="contenedor-img"><img src="https://images.unsplash.com/photo-1486006920555-c77dce18193b?q=80&w=500" alt="Verificación de la Sonda Lambda (Oxígeno)"></div>
+                <a href="https://www.youtube.com/watch?v=g7z-ybMAD3I" target="_blank" class="link-accion">▶️ Ver Video Tutorial de Apoyo</a>
+            </div>
+            <div class="bloque-recurso">
+                <h4>Ref 7. Prueba de Continuidad en Bus CAN</h4>
+                <div class="contenedor-img"><img src="https://images.unsplash.com/photo-1517524206127-48bbd363f3d7?q=80&w=500" alt="Prueba de Continuidad en Bus CAN"></div>
+                <a href="https://www.youtube.com/watch?v=BFBp8BaG2hs" target="_blank" class="link-accion">▶️ Ver Video Tutorial de Apoyo</a>
+            </div>
+            <div class="bloque-recurso">
+                <h4>Ref 8. Mapeo de Pines de la ECU</h4>
+                <div class="contenedor-img"><img src="https://images.unsplash.com/photo-1507679799987-c73779587ccf?q=80&w=500" alt="Mapeo de Pines de la ECU"></div>
+                <a href="https://www.youtube.com/watch?v=vbAJU9LBy-I" target="_blank" class="link-accion">▶️ Ver Video Tutorial de Apoyo</a>
+            </div>
+            <div class="bloque-recurso">
+                <h4>Ref 9. Pruebas en Módulo de Control de Carrocería</h4>
+                <div class="contenedor-img"><img src="https://images.unsplash.com/photo-1619642751034-765dfdf7c58e?q=80&w=500" alt="Pruebas en Módulo de Control de Carrocería"></div>
+                <a href="https://www.youtube.com/watch?v=ekS8MGrvk_s" target="_blank" class="link-accion">▶️ Ver Video Tutorial de Apoyo</a>
+            </div>
+            <div class="bloque-recurso">
+                <h4>Ref 10. Análisis de Parámetros Freeze Frame</h4>
+                <div class="contenedor-img"><img src="https://images.unsplash.com/photo-1541899481282-d53bffe3c35d?q=80&w=500" alt="Análisis de Parámetros Freeze Frame"></div>
+                <a href="https://www.youtube.com/watch?v=phVR95LdHsU" target="_blank" class="link-accion">▶️ Ver Video Tutorial de Apoyo</a>
+            </div>
+            <div class="bloque-recurso">
+                <h4>Ref 11. Diagnóstico de Red Multiplexada</h4>
+                <div class="contenedor-img"><img src="https://images.unsplash.com/photo-1617650728468-8581e439c864?q=80&w=500" alt="Diagnóstico de Red Multiplexada"></div>
+                <a href="https://www.youtube.com/watch?v=g7z-ybMAD3I" target="_blank" class="link-accion">▶️ Ver Video Tutorial de Apoyo</a>
+            </div>
+            <div class="bloque-recurso">
+                <h4>Ref 12. Comprobación de Voltaje de Alimentación</h4>
+                <div class="contenedor-img"><img src="https://images.unsplash.com/photo-1486006920555-c77dce18193b?q=80&w=500" alt="Comprobación de Voltaje de Alimentación"></div>
+                <a href="https://www.youtube.com/watch?v=BFBp8BaG2hs" target="_blank" class="link-accion">▶️ Ver Video Tutorial de Apoyo</a>
+            </div>
+            <div class="bloque-recurso">
+                <h4>Ref 13. Reset de Parámetros de Fábrica</h4>
+                <div class="contenedor-img"><img src="https://images.unsplash.com/photo-1517524206127-48bbd363f3d7?q=80&w=500" alt="Reset de Parámetros de Fábrica"></div>
+                <a href="https://www.youtube.com/watch?v=vbAJU9LBy-I" target="_blank" class="link-accion">▶️ Ver Video Tutorial de Apoyo</a>
+            </div>
+            <div class="bloque-recurso">
+                <h4>Ref 14. Diagnóstico del Sensor de Detonación (Knock)</h4>
+                <div class="contenedor-img"><img src="https://images.unsplash.com/photo-1507679799987-c73779587ccf?q=80&w=500" alt="Diagnóstico del Sensor de Detonación (Knock)"></div>
+                <a href="https://www.youtube.com/watch?v=ekS8MGrvk_s" target="_blank" class="link-accion">▶️ Ver Video Tutorial de Apoyo</a>
+            </div>
+            <div class="bloque-recurso">
+                <h4>Ref 15. Inspección de Conector de Diagnóstico DLC</h4>
+                <div class="contenedor-img"><img src="https://images.unsplash.com/photo-1619642751034-765dfdf7c58e?q=80&w=500" alt="Inspección de Conector de Diagnóstico DLC"></div>
+                <a href="https://www.youtube.com/watch?v=phVR95LdHsU" target="_blank" class="link-accion">▶️ Ver Video Tutorial de Apoyo</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MÓDULO 2: REPARACIÓN DEL BLOQUE DE MOTOR -->
+<div id="pop-reparacion" class="ventana-emergente">
+    <div class="contenido-popup">
+        <button class="btn-cerrar" onclick="cerrarPopUp('pop-reparacion')">X</button>
+        <h2>Módulo 2: Reparación del Bloque de Motor</h2>
+        <div class="contenedor-pestanas">
+            <button id="btn-t2-txt" class="tab-btn activo" onclick="cambiarTab('pop-reparacion', 't2-txt', 'btn-t2-txt')">📝 Ver Texto Técnico</button>
+            <button id="btn-t2-img" class="tab-btn" onclick="cambiarTab('pop-reparacion', 't2-img', 'btn-t2-img')">📸 Tutoriales e Imágenes (15)</button>
+        </div>
+        <div id="t2-txt" class="cuerpo-tab activo">
+            <p>Entrar a desarmar el bloque del motor requiere un nivel de precisión quirúrgica porque estamos tratando con tolerancias medidas en milésimas de milímetro. Fenómenos severos como la pérdida de compresión en uno o varios cilindros suelen ser el síntoma inequívoco de que los anillos de los pistones se han desgastado prematuramente.</p>
+            <p>La culata o cabeza del motor es otra de las zonas críticas que más sufren debido a los descuidos térmicos. Cuando el motor trabaja sin suficiente líquido refrigerante o el termostato se queda pegado en posición cerrada, la inmensa carga de calor deforma la superficie de aluminio, destruyendo por completo el empaque.</p>
+            <p>Un bloque de motor con ruidos metálicos internos, conocidos popularmente como 'bielazo' o golpeteo de pasador, exige un desarmado total inmediato. Ignorar estos sonidos acelera la fricción destructiva entre metales, lo que eventualmente puede terminar rompiendo una biela y haciendo que esta perfore las paredes del bloque.</p>
+            <p>Al momento de armar, es mandatorio respetar las secuencias de apriete especificadas en el manual del fabricante utilizando un torquímetro calibrado y angular. Un tornillo mal ajustado o estirado más allá de su límite elástico comprometerá la estanqueidad de las cámaras, arruinando un trabajo costoso.</p>
+        </div>
+        
+        <div id="t2-img" class="cuerpo-tab">
+            <div class="bloque-recurso">
+                <h4>Ref 16. Medición de Cilindros con Micrómetro</h4>
+                <div class="contenedor-img"><img src="https://images.unsplash.com/photo-1541899481282-d53bffe3c35d?q=80&w=500" alt="Medición de Cilindros con Micrómetro"></div>
+                <a href="https://www.youtube.com/watch?v=g7z-ybMAD3I" target="_blank" class="link-accion">▶️ Ver Video Tutorial de Apoyo</a>
+            </div>
+            <div class="bloque-recurso">
+                <h4>Ref 17. Prueba de Compresión de Motor</h4>
+                <div class="contenedor-img"><img src="https://images.unsplash.com/photo-1617650728468-8581e439c864?q=80&w=500" alt="Prueba de Compresión de Motor"></div>
+                <a href="https://www.youtube.com/watch?v=BFBp8BaG2hs" target="_blank" class="link-accion">▶️ Ver Video Tutorial de Apoyo</a>
+            </div>
+            <div class="bloque-recurso">
+                <h4>Ref 18. Detección de Grietas en la Culata</h4>
+                <div class="contenedor-img"><img src="https://images.unsplash.com/photo-1486006920555-c77dce18193b?q=80&w=500" alt="Detección de Grietas en la Culata"></div>
+                <a href="https://www.youtube.com/watch?v=vbAJU9LBy-I" target="_blank" class="link-accion">▶️ Ver Video Tutorial de Apoyo</a>
+            </div>
+            <div class="bloque-recurso">
+                <h4>Ref 19. Instalación de Anillos en Pistones</h4>
+                <div class="contenedor-img"><img src="https://images.unsplash.com/photo-1517524206127-48bbd363f3d7?q=80&w=500" alt="Instalación de Anillos en Pistones"></div>
+                <a href="https://www.youtube.com/watch?v=ekS8MGrvk_s" target="_blank" class="link-accion">▶️ Ver Video Tutorial de Apoyo</a>
+            </div>
+            <div class="bloque-recurso">
+                <h4>Ref 20. Torque Angular de Tornillos de Culata</h4>
+                <div class="contenedor-img"><img src="https://images.unsplash.com/photo-1507679799987-c73779587ccf?q=80&w=500" alt="Torque Angular de Tornillos de Culata"></div>
+                <a href="https://www.youtube.com/watch?v=phVR95LdHsU" target="_blank" class="link-accion">▶️ Ver Video Tutorial de Apoyo</a>
+            </div>
+            <div class="bloque-recurso">
+                <h4>Ref 21. Inspección de Cojinetes de Biela</h4>
+                <div class="contenedor-img"><img src="https://images.unsplash.com/photo-1619642751034-765dfdf7c58e?q=80&w=500" alt="Inspección de Cojinetes de Biela"></div>
+                <a href="https://www.youtube.com/watch?v=g7z-ybMAD3I" target="_blank" class="link-accion">▶️ Ver Video Tutorial de Apoyo</a>
+            </div>
+            <div class="bloque-recurso">
+                <h4>Ref 22. Rectificación de Asientos de Válvula</h4>
+                <div class="contenedor-img"><img src="https://images.unsplash.com/photo-1541899481282-d53bffe3c35d?q=80&w=500" alt="Rectificación de Asientos de Válvula"></div>
+                <a href="https://www.youtube.com/watch?v=BFBp8BaG2hs" target="_blank" class="link-accion">▶️ Ver Video Tutorial de Apoyo</a>
+            </div>
+            <div class="bloque-recurso">
+                <h4>Ref 23. Comprobación del Juego Axial de Cigüeñal</h4>
+                <div class="contenedor-img"><img src="https://images.unsplash.com/photo-1617650728468-8581e439c864?q=80&w=500" alt="Comprobación del Juego Axial de Cigüeñal"></div>
+                <a href="https://www.youtube.com/watch?v=vbAJU9LBy-I" target="_blank" class="link-accion">▶️ Ver Video Tutorial de Apoyo</a>
+            </div>
+            <div class="bloque-recurso">
+                <h4>Ref 24. Montaje de Camisas de Cilindro</h4>
+                <div class="contenedor-img"><img src="https://images.unsplash.com/photo-1486006920555-c77dce18193b?q=80&w=500" alt="Montaje de Camisas de Cilindro"></div>
+                <a href="https://www.youtube.com/watch?v=ekS8MGrvk_s" target="_blank" class="link-accion">▶️ Ver Video Tutorial de Apoyo</a>
+            </div>
+            <div class="bloque-recurso">
+                <h4>Ref 25. Bruñido de Cilindros en Bloque</h4>
+                <div class="contenedor-img"><img src="https://images.unsplash.com/photo-1517524206127-48bbd363f3d7?q=80&w=500" alt="Bruñido de Cilindros en Bloque"></div>
+                <a href="https://www.youtube.com/watch?v=phVR95LdHsU" target="_blank" class="link-accion">▶️ Ver Video Tutorial de Apoyo</a>
+            </div>
+            <div class="bloque-recurso">
+                <h4>Ref 26. Uso del Plastigage en Bancadas</h4>
+                <div class="contenedor-img"><img src="https://images.unsplash.com/photo-1507679799987-c73779587ccf?q=80&w=500" alt="Uso del Plastigage en Bancadas"></div>
+                <a href="https://www.youtube.com/watch?v=g7z-ybMAD3I" target="_blank" class="link-accion">▶️ Ver Video Tutorial de Apoyo</a>
+            </div>
+            <div class="bloque-recurso">
+                <h4>Ref 27. Revisión de la Bomba de Aceite</h4>
+                <div class="contenedor-img"><img src="https://images.unsplash.com/photo-1619642751034-765dfdf7c58e?q=80&w=500" alt="Revisión de la Bomba de Aceite"></div>
+                <a href="https://www.youtube.com/watch?v=BFBp8BaG2hs" target="_blank" class="link-accion">▶️ Ver Video Tutorial de Apoyo</a>
+            </div>
+            <div class="bloque-recurso">
+                <h4>Ref 28. Cambio de Retenes de Cigüeñal</h4>
+                <div class="contenedor-img"><img src="https://images.unsplash.com/photo-1541899481282-d53bffe3c35d?q=80&w=500" alt="Cambio de Retenes de Cigüeñal"></div>
+                <a href="https://www.youtube.com/watch?v=vbAJU9LBy-I" target="_blank" class="link-accion">▶️ Ver Video Tutorial de Apoyo</a>
+            </div>
+            <div class="bloque-recurso">
+                <h4>Ref 29. Inspección de Guías de Válvulas</h4>
+                <div class="contenedor-img"><img src="https://images.unsplash.com/photo-1617650728468-8581e439c864?q=80&w=500" alt="Inspección de Guías de Válvulas"></div>
+                <a href="https://www.youtube.com/watch?v=ekS8MGrvk_s" target="_blank" class="link-accion">▶️ Ver Video Tutorial de Apoyo</a>
+            </div>
+            <div class="bloque-recurso">
+                <h4>Ref 30. Limpieza de Conductos de Lubricación</h4>
+                <div class="contenedor-img"><img src="https://images.unsplash.com/photo-1486006920555-c77dce18193b?q=80&w=500" alt="Limpieza de Conductos de Lubricación"></div>
+                <a href="https://www.youtube.com/watch?v=phVR95LdHsU" target="_blank" class="link-accion">▶️ Ver Video Tutorial de Apoyo</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MÓDULO 3: SISTEMA DE DISTRIBUCIÓN Y AJUSTE -->
+<div id="pop-distribucion" class="ventana-emergente">
+    <div class="contenido-popup">
+        <button class="btn-cerrar" onclick="cerrarPopUp('pop-distribucion')">X</button>
+        <h2>Módulo 3: Sistema de Distribución y Ajuste</h2>
+        <div class="contenedor-pestanas">
+            <button id="btn-t3-txt" class="tab-btn activo" onclick="cambiarTab('pop-distribucion', 't3-txt', 'btn-t3-txt')">📝 Ver Texto Técnico</button>
+            <button id="btn-t3-img" class="tab-btn" onclick="cambiarTab('pop-distribucion', 't3-img', 'btn-t3-img')">📸 Tutoriales e Imágenes (15)</button>
+        </div>
+        <div id="t3-txt" class="cuerpo-tab activo">
+            <p>El sistema de distribución es, sin lugar a dudas, el director de orquesta del motor. Su única y vital misión es coordinar de manera milimétrica el giro del cigüeñal con el movimiento del árbol de levas. Esta sincronización perfecta asegura que las válvulas de admisión y escape se abran y cierren en el momento idóneo del ciclo.</p>
+            <p>En los denominados motores de interferencia, romper la correa o banda de tiempo por falta de mantenimiento preventivo suele significar el fin de la vida útil de la culata. Al romperse la unión, el árbol de levas se detiene en seco dejando las válvulas abiertas, mientras que los pistones siguen subiendo por inercia.</p>
+            <p>Para aquellos bloques equipados con cadena en lugar de correa, el desgaste se vigila mediante los tensores hidráulicos y las guías plásticas de deslizamiento. Si el aceite del motor no se cambia a tiempo, los sedimentos tapan las venas de presión del tensor, provocando que la cadena quede floja y salte dientes.</p>
+            <p>Los sistemas modernos modifican los ángulos de apertura en tiempo real según las demandas del pedal. Reparar estos mecanismos exige limpieza quirúrgica y el uso de herramientas de bloqueo específicas, ya que cualquier desfase imperceptible al ojo provocará códigos de falla persistentes.</p>
+        </div>
+        
+        <div id="t3-img" class="cuerpo-tab">
+            <div class="bloque-recurso">
+                <h4>Ref 31. Sincronización de Banda de Tiempo</h4>
+                <div class="contenedor-img"><img src="https://images.unsplash.com/photo-1517524206127-48bbd363f3d7?q=80&w=500" alt="Sincronización de Banda de Tiempo"></div>
+                <a href="https://www.youtube.com/watch?v=g7z-ybMAD3I" target="_blank" class="link-accion">▶️ Ver Video Tutorial de Apoyo</a>
+            </div>
+            <div class="bloque-recurso">
+                <h4>Ref 32. Instalación de Cadena de Distribución</h4>
+                <div class="contenedor-img"><img src="https://images.unsplash.com/photo-1507679799987-c73779587ccf?q=80&w=500" alt="Instalación de Cadena de Distribución"></div>
+                <a href="https://www.youtube.com/watch?v=BFBp8BaG2hs" target="_blank" class="link-accion">▶️ Ver Video Tutorial de Apoyo</a>
+            </div>
+            <div class="bloque-recurso">
+                <h4>Ref 33. Ajuste de Tensores Hidráulicos</h4>
+                <div class="contenedor-img"><img src="https://images.unsplash.com/photo-1619642751034-765dfdf7c58e?q=80&w=500" alt="Ajuste de Tensores Hidráulicos"></div>
+                <a href="https://www.youtube.com/watch?v=vbAJU9LBy-I" target="_blank" class="link-accion">▶️ Ver Video Tutorial de Apoyo</a>
+            </div>
+            <div class="bloque-recurso">
+                <h4>Ref 34. Puesta a Punto de Árbol de Levas</h4>
+                <div class="contenedor-img"><img src="https://images.unsplash.com/photo-1541899481282-d53bffe3c35d?q=80&w=500" alt="Puesta a Punto de Árbol de Levas"></div>
+                <a href="https://www.youtube.com/watch?v=ekS8MGrvk_s" target="_blank" class="link-accion">▶️ Ver Video Tutorial de Apoyo</a>
+            </div>
+            <div class="bloque-recurso">
+                <h4>Ref 35. Uso de Herramientas de Bloqueo de Distribución</h4>
+                <div class="contenedor-img"><img src="https://images.unsplash.com/photo-1617650728468-8581e439c864?q=80&w=500" alt="Uso de Herramientas de Bloqueo de Distribución"></div>
+                <a href="https://www.youtube.com/watch?v=phVR95LdHsU" target="_blank" class="link-accion">▶️ Ver Video Tutorial de Apoyo</a>
+            </div>
+            <div class="bloque-recurso">
+                <h4>Ref 36. Comprobación de Engranajes de Tiempo</h4>
+                <div class="contenedor-img"><img src="https://images.unsplash.com/photo-1486006920555-c77dce18193b?q=80&w=500" alt="Comprobación de Engranajes de Tiempo"></div>
+                <a href="https://www.youtube.com/watch?v=g7z-ybMAD3I" target="_blank" class="link-accion">▶️ Ver Video Tutorial de Apoyo</a>
+            </div>
+            <div class="bloque-recurso">
+                <h4>Ref 37. Inspección de Actuadores VVT/VVT-i</h4>
+                <div class="contenedor-img"><img src="https://images.unsplash.com/photo-1517524206127-48bbd363f3d7?q=80&w=500" alt="Inspección de Actuadores VVT/VVT-i"></div>
+                <a href="https://www.youtube.com/watch?v=BFBp8BaG2hs" target="_blank" class="link-accion">▶️ Ver Video Tutorial de Apoyo</a>
+            </div>
+            <div class="bloque-recurso">
+                <h4>Ref 38. Diagnóstico de Válvulas OCV de Distribución Variable</h4>
+                <div class="contenedor-img"><img src="https://images.unsplash.com/photo-1507679799987-c73779587ccf?q=80&w=500" alt="Diagnóstico de Válvulas OCV de Distribución Variable"></div>
+                <a href="https://www.youtube.com/watch?v=vbAJU9LBy-I" target="_blank" class="link-accion">▶️ Ver Video Tutorial de Apoyo</a>
+            </div>
+            <div class="bloque-recurso">
+                <h4>Ref 39. Reemplazo de Polea de Cigüeñal Damper</h4>
+                <div class="contenedor-img"><img src="https://images.unsplash.com/photo-1619642751034-765dfdf7c58e?q=80&w=500" alt="Reemplazo de Polea de Cigüeñal Damper"></div>
+                <a href="https://www.youtube.com/watch?v=ekS8MGrvk_s" target="_blank" class="link-accion">▶️ Ver Video Tutorial de Apoyo</a>
+            </div>
+            <div class="bloque-recurso">
+                <h4>Ref 40. Detección de Desgaste en Guías de Cadena</h4>
+                <div class="contenedor-img"><img src="https://images.unsplash.com/photo-1541899481282-d53bffe3c35d?q=80&w=500" alt="Detección de Desgaste en Guías de Cadena"></div>
+                <a href="https://www.youtube.com/watch?v=phVR95LdHsU" target="_blank" class="link-accion">▶️ Ver Video Tutorial de Apoyo</a>
+            </div>
+            <div class="bloque-recurso">
+                <h4>Ref 41. Control de Marcas de Tiempo en Volante</h4>
+                <div class="contenedor-img"><img src="https://images.unsplash.com/photo-1617650728468-8581e439c864?q=80&w=500" alt="Control de Marcas de Tiempo en Volante"></div>
+                <a href="https://www.youtube.com/watch?v=g7z-ybMAD3I" target="_blank" class="link-accion">▶️ Ver Video Tutorial de Apoyo</a>
+            </div>
+            <div class="bloque-recurso">
+                <h4>Ref 42. Comprobación de Holgura de Válvulas (Punterías)</h4>
+                <div class="contenedor-img"><img src="https://images.unsplash.com/photo-1486006920555-c77dce18193b?q=80&w=500" alt="Comprobación de Holgura de Válvulas (Punterías)"></div>
+                <a href="https://www.youtube.com/watch?v=BFBp8BaG2hs" target="_blank" class="link-accion">▶️ Ver Video Tutorial de Apoyo</a>
+            </div>
+            <div class="bloque-recurso">
+                <h4>Ref 43. Prueba de Fugas en Cilindros (Leakdown Test)</h4>
+                <div class="contenedor-img"><img src="https://images.unsplash.com/photo-1517524206127-48bbd363f3d7?q=80&w=500" alt="Prueba de Fugas en Cilindros (Leakdown Test)"></div>
+                <a href="https://www.youtube.com/watch?v=vbAJU9LBy-I" target="_blank" class="link-accion">▶️ Ver Video Tutorial de Apoyo</a>
+            </div>
+            <div class="bloque-recurso">
+                <h4>Ref 44. Inspección de Correa de Accesorios</h4>
+                <div class="contenedor-img"><img src="https://images.unsplash.com/photo-1507679799987-c73779587ccf?q=80&w=500" alt="Inspección de Correa de Accesorios"></div>
+                <a href="https://www.youtube.com/watch?v=ekS8MGrvk_s" target="_blank" class="link-accion">▶️ Ver Video Tutorial de Apoyo</a>
+            </div>
+            <div class="bloque-recurso">
+                <h4>Ref 45. Cambio Preventivo de Bomba de Agua</h4>
+                <div class="contenedor-img"><img src="https://images.unsplash.com/photo-1619642751034-765dfdf7c58e?q=80&w=500" alt="Cambio Preventivo de Bomba de Agua"></div>
+                <a href="https://www.youtube.com/watch?v=phVR95LdHsU" target="_blank" class="link-accion">▶️ Ver Video Tutorial de Apoyo</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MÓDULO 4: SISTEMA DE FRENADO Y SEGURIDAD -->
+<div id="pop-frenos" class="ventana-emergente">
+    <div class="contenido-popup">
+        <button class="btn-cerrar" onclick="cerrarPopUp('pop-frenos')">X</button>
+        <h2>Módulo 4: Sistema de Frenado y Seguridad</h2>
+        <div class="contenedor-pestanas">
+            <button id="btn-t4-txt" class="tab-btn activo" onclick="cambiarTab('pop-frenos', 't4-txt', 'btn-t4-txt')">📝 Ver Texto Técnico</button>
+            <button id="btn-t4-img" class="tab-btn" onclick="cambiarTab('pop-frenos', 't4-img', 'btn-t4-img')">📸 Tutoriales e Imágenes (15)</button>
+        </div>
+        <div id="t4-txt" class="cuerpo-tab activo">
+            <p>La seguridad activa de un vehículo descansa primordialmente sobre el sistema de frenos hidráulico, un área donde jamás se deben escatimar gastos ni postergar revisiones. La fricción constante entre las balatas y los discos disipa la energía cinética convirtiéndola en calor extremo, causando un desgaste natural continuo.</p>
+            <p>Otro enemigo silencioso de la frenada es el líquido de frenos degradado. Debido a sus propiedades higroscópicas, este fluido tiende a absorber la humedad del ambiente con el paso del tiempo. Cuando los frenos se calientan en una bajada prolongada, esa agua atrapada hierve y genera burbujas de aire.</p>
+            <p>El mantenimiento integral incluye la lubricación de los pernos pasadores de las mordazas o calipers utilizando grasa de silicona de alta temperatura. Si estos pasadores se atascan por suciedad u óxido, la mordaza morderá de forma asimétrica, cristalizando una sola balata y desgastando el disco de manera irregular.</p>
+            <p>Finalmente, los módulos electrónicos de asistencia como el ABS y el control de estabilidad (ESP) añaden válvulas solenoides que dosifican la presión de forma intermitente para evitar el bloqueo total de las ruedas. Diagnosticar estos sistemas requiere inspeccionar los sensores magnéticos de velocidad instalados en las mazas.</p>
+        </div>
+        
+        <div id="t4-img" class="cuerpo-tab">
+            <div class="bloque-recurso">
+                <h4>Ref 46. Medición de Alabeo de Discos de Freno</h4>
+                <div class="contenedor-img"><img src="https://images.unsplash.com/photo-1541899481282-d53bffe3c35d?q=80&w=500" alt="Medición de Alabeo de Discos de Freno"></div>
+                <a href="https://www.youtube.com/watch?v=g7z-ybMAD3I" target="_blank" class="link-accion">▶️ Ver Video Tutorial de Apoyo</a>
+            </div>
+            <div class="bloque-recurso">
+                <h4>Ref 47. Reemplazo de Balatas Cerámicas</h4>
+                <div class="contenedor-img"><img src="https://images.unsplash.com/photo-1617650728468-8581e439c864?q=80&w=500" alt="Reemplazo de Balatas Cerámicas"></div>
+                <a href="https://www.youtube.com/watch?v=BFBp8BaG2hs" target="_blank" class="link-accion">▶️ Ver Video Tutorial de Apoyo</a>
+            </div>
+            <div class="bloque-recurso">
+                <h4>Ref 48. Rectificado de Tambores de Freno</h4>
+                <div class="contenedor-img"><img src="https://images.unsplash.com/photo-1486006920555-c77dce18193b?q=80&w=500" alt="Rectificado de Tambores de Freno"></div>
+                <a href="https://www.youtube.com/watch?v=vbAJU9LBy-I" target="_blank" class="link-accion">▶️ Ver Video Tutorial de Apoyo</a>
+            </div>
+            <div class="bloque-recurso">
+                <h4>Ref 49. Purgado de Aire en Sistema Hidráulico</h4>
+                <div class="contenedor-img"><img src="https://images.unsplash.com/photo-1517524206127-48bbd363f3d7?q=80&w=500" alt="Purgado de Aire en Sistema Hidráulico"></div>
+                <a href="https://www.youtube.com/watch?v=ekS8MGrvk_s" target="_blank" class="link-accion">▶️ Ver Video Tutorial de Apoyo</a>
+            </div>
+            <div class="bloque-recurso">
+                <h4>Ref 50. Inspección de Calipers y Pernos Guía</h4>
+                <div class="contenedor-img"><img src="https://images.unsplash.com/photo-1507679799987-c73779587ccf?q=80&w=500" alt="Inspección de Calipers y Pernos Guía"></div>
+                <a href="https://www.youtube.com/watch?v=phVR95LdHsU" target="_blank" class="link-accion">▶️ Ver Video Tutorial de Apoyo</a>
+            </div>
+            <div class="bloque-recurso">
+                <h4>Ref 51. Diagnóstico de Sensores de Rueda ABS</h4>
+                <div class="contenedor-img"><img src="https://images.unsplash.com/photo-1619642751034-765dfdf7c58e?q=80&w=500" alt="Diagnóstico de Sensores de Rueda ABS"></div>
+                <a href="https://www.youtube.com/watch?v=g7z-ybMAD3I" target="_blank" class="link-accion">▶️ Ver Video Tutorial de Apoyo</a>
+            </div>
+            <div class="bloque-recurso">
+                <h4>Ref 52. Prueba de Vacío en Servofreno (Booster)</h4>
+                <div class="contenedor-img"><img src="https://images.unsplash.com/photo-1541899481282-d53bffe3c35d?q=80&w=500" alt="Prueba de Vacío en Servofreno (Booster)"></div>
+                <a href="https://www.youtube.com/watch?v=BFBp8BaG2hs" target="_blank" class="link-accion">▶️ Ver Video Tutorial de Apoyo</a>
+            </div>
+            <div class="bloque-recurso">
+                <h4>Ref 53. Comprobación de la Bomba Central (Cilindro Maestro)</h4>
+                <div class="contenedor-img"><img src="https://images.unsplash.com/photo-1617650728468-8581e439c864?q=80&w=500" alt="Comprobación de la Bomba Central (Cilindro Maestro)"></div>
+                <a href="https://www.youtube.com/watch?v=vbAJU9LBy-I" target="_blank" class="link-accion">▶️ Ver Video Tutorial de Apoyo</a>
+            </div>
+            <div class="bloque-recurso">
+                <h4>Ref 54. Prueba de Humedad en Líquido de Frenos</h4>
+                <div class="contenedor-img"><img src="https://images.unsplash.com/photo-1486006920555-c77dce18193b?q=80&w=500" alt="Prueba de Humedad en Líquido de Frenos"></div>
+                <a href="https://www.youtube.com/watch?v=ekS8MGrvk_s" target="_blank" class="link-accion">▶️ Ver Video Tutorial de Apoyo</a>
+            </div>
+            <div class="bloque-recurso">
+                <h4>Ref 55. Inspección de Mangueras de Presión</h4>
+                <div class="contenedor-img"><img src="https://images.unsplash.com/photo-1517524206127-48bbd363f3d7?q=80&w=500" alt="Inspección de Mangueras de Presión"></div>
+                <a href="https://www.youtube.com/watch?v=phVR95LdHsU" target="_blank" class="link-accion">▶️ Ver Video Tutorial de Apoyo</a>
+            </div>
+            <div class="bloque-recurso">
+                <h4>Ref 56. Ajuste del Freno de Estacionamiento</h4>
+                <div class="contenedor-img"><img src="https://images.unsplash.com/photo-1507679799987-c73779587ccf?q=80&w=500" alt="Ajuste del Freno de Estacionamiento"></div>
+                <a href="https://www.youtube.com/watch?v=g7z-ybMAD3I" target="_blank" class="link-accion">▶️ Ver Video Tutorial de Apoyo</a>
+            </div>
+            <div class="bloque-recurso">
+                <h4>Ref 57. Diagnóstico de Válvula Dosificadora de Frenado</h4>
+                <div class="contenedor-img"><img src="https://images.unsplash.com/photo-1619642751034-765dfdf7c58e?q=80&w=500" alt="Diagnóstico de Válvula Dosificadora de Frenado"></div>
+                <a href="https://www.youtube.com/watch?v=BFBp8BaG2hs" target="_blank" class="link-accion">▶️ Ver Video Tutorial de Apoyo</a>
+            </div>
+            <div class="bloque-recurso">
+                <h4>Ref 58. Revisión del Módulo Hidráulico ABS</h4>
+                <div class="contenedor-img"><img src="https://images.unsplash.com/photo-1541899481282-d53bffe3c35d?q=80&w=500" alt="Revisión del Módulo Hidráulico ABS"></div>
+                <a href="https://www.youtube.com/watch?v=vbAJU9LBy-I" target="_blank" class="link-accion">▶️ Ver Video Tutorial de Apoyo</a>
+            </div>
+            <div class="bloque-recurso">
+                <h4>Ref 59. Limpieza de Anillos Reluctores ABS</h4>
+                <div class="contenedor-img"><img src="https://images.unsplash.com/photo-1617650728468-8581e439c864?q=80&w=500" alt="Limpieza de Anillos Reluctores ABS"></div>
+                <a href="https://www.youtube.com/watch?v=ekS8MGrvk_s" target="_blank" class="link-accion">▶️ Ver Video Tutorial de Apoyo</a>
+            </div>
+            <div class="bloque-recurso">
+                <h4>Ref 60. Comprobación de Desgaste de Zapatas de Freno</h4>
+                <div class="contenedor-img"><img src="https://images.unsplash.com/photo-1486006920555-c77dce18193b?q=80&w=500" alt="Comprobación de Desgaste de Zapatas de Freno"></div>
+                <a href="https://www.youtube.com/watch?v=phVR95LdHsU" target="_blank" class="link-accion">▶️ Ver Video Tutorial de Apoyo</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MÓDULO 5: INFORMACIÓN DEL TALLER PROFESIONAL -->
+<div id="pop-taller" class="ventana-emergente">
+    <div class="contenido-popup">
+        <button class="btn-cerrar" onclick="cerrarPopUp('pop-taller')">X</button>
+        <h2>Módulo 5: Información del Taller Profesional</h2>
+        <div class="contenedor-pestanas">
+            <button id="btn-t5-txt" class="tab-btn activo" onclick="cambiarTab('pop-taller', 't5-txt', 'btn-t5-txt')">📝 Ver Texto Técnico</button>
+            <button id="btn-t5-img" class="tab-btn" onclick="cambiarTab('pop-taller', 't5-img', 'btn-t5-img')">📸 Tutoriales e Imágenes (15)</button>
+        </div>
+        <div id="t5-txt" class="cuerpo-tab activo">
+            <p>En nuestro taller mecánico profesional, entendemos que tu coche es una de tus herramientas de vida más valiosas. Por ello, no operamos bajo adivinanzas ni soluciones temporales de bajo criterio técnico; invertimos constantemente en equipos de diagnóstico de última generación y en la capacitación técnica continua de nuestro personal.</p>
+            <p>Mantenemos una política de transparencia absoluta con cada cliente que confía en nosotros. Antes de aflojar el primer tornillo, elaboramos un reporte detallado con fotografías y videos que explican claramente la raíz del problema, los componentes que requieren reemplazo urgente y las opciones preventivas.</p>
+            <p>Nos especializamos en servicios de alta complejidad mecánica y electrónica, abarcando desde afinaciones mayores hasta reconstrucciones completas de sistemas de motor. Trabajamos exclusivamente con refacciones certificadas y aceites de especificación exacta recomendados por el fabricante del auto.</p>
+            <p>Nuestra meta principal es romper la mala fama de los talleres tradicionales ofreciendo garantías extendidas por escrito y un seguimiento post-servicio personalizado. Cuando dejas las llaves de tu auto en nuestro mostrador, tienes el respaldo de un equipo apasionado que cuida tu presupuesto tanto como tu seguridad.</p>
+        </div>
+        
+        <div id="t5-img" class="cuerpo-tab">
+            <div class="bloque-recurso">
+                <h4>Ref 61. Instalaciones del Taller de Diagnóstico</h4>
+                <div class="contenedor-img"><img src="https://images.unsplash.com/photo-1517524206127-48bbd363f3d7?q=80&w=500" alt="Instalaciones del Taller de Diagnóstico"></div>
+                <a href="https://www.youtube.com/watch?v=BFBp8BaG2hs" target="_blank" class="link-accion">▶️ Ver Video Tutorial de Apoyo</a>
+            </div>
+            <div class="bloque-recurso">
+                <h4>Ref 62. Área de Herramientas Especializadas</h4>
+                <div class="contenedor-img"><img src="https://images.unsplash.com/photo-1507679799987-c73779587ccf?q=80&w=500" alt="Área de Herramientas Especializadas"></div>
+                <a href="https://www.youtube.com/watch?v=BFBp8BaG2hs" target="_blank" class="link-accion">▶️ Ver Video Tutorial de Apoyo</a>
+            </div>
+            <div class="bloque-recurso">
+                <h4>Ref 63. Laboratorio de Inyectores Gasolina/Diésel</h4>
+                <div class="contenedor-img"><img src="https://images.unsplash.com/photo-1619642751034-765dfdf7c58e?q=80&w=500" alt="Laboratorio de Inyectores Gasolina/Diésel"></div>
+                <a href="https://www.youtube.com/watch?v=BFBp8BaG2hs" target="_blank" class="link-accion">▶️ Ver Video Tutorial de Apoyo</a>
+            </div>
+            <div class="bloque-recurso">
+                <h4>Ref 64. Rampa de Elevación Neumática</h4>
+                <div class="contenedor-img"><img src="https://images.unsplash.com/photo-1541899481282-d53bffe3c35d?q=80&w=500" alt="Rampa de Elevación Neumática"></div>
+                <a href="https://www.youtube.com/watch?v=BFBp8BaG2hs" target="_blank" class="link-accion">▶️ Ver Video Tutorial de Apoyo</a>
+            </div>
+            <div class="bloque-recurso">
+                <h4>Ref 65. Zona de Atención al Cliente y Recepción</h4>
+                <div class="contenedor-img"><img src="https://images.unsplash.com/photo-1617650728468-8581e439c864?q=80&w=500" alt="Zona de Atención al Cliente y Recepción"></div>
+                <a href="https://www.youtube.com/watch?v=BFBp8BaG2hs" target="_blank" class="link-accion">▶️ Ver Video Tutorial de Apoyo</a>
+            </div>
+            <div class="bloque-recurso">
+                <h4>Ref 66. Equipos de Limpieza por Ultrasonido</h4>
+                <div class="contenedor-img"><img src="https://images.unsplash.com/photo-1486006920555-c77dce18193b?q=80&w=500" alt="Equipos de Limpieza por Ultrasonido"></div>
+                <a href="https://www.youtube.com/watch?v=BFBp8BaG2hs" target="_blank" class="link-accion">▶️ Ver Video Tutorial de Apoyo</a>
+            </div>
+            <div class="bloque-recurso">
+                <h4>Ref 67. Certificaciones Técnicas ASE de Personal</h4>
+                <div class="contenedor-img"><img src="https://images.unsplash.com/photo-1517524206127-48bbd363f3d7?q=80&w=500" alt="Certificaciones Técnicas ASE de Personal"></div>
+                <a href="https://www.youtube.com/watch?v=BFBp8BaG2hs" target="_blank" class="link-accion">▶️ Ver Video Tutorial de Apoyo</a>
+            </div>
+            <div class="bloque-recurso">
+                <h4>Ref 68. Garantías y Políticas de Calidad</h4>
+                <div class="contenedor-img"><img src="https://images.unsplash.com/photo-1507679799987-c73779587ccf?q=80&w=500" alt="Garantías y Políticas de Calidad"></div>
+                <a href="https://www.youtube.com/watch?v=BFBp8BaG2hs" target="_blank" class="link-accion">▶️ Ver Video Tutorial de Apoyo</a>
+            </div>
+            <div class="bloque-recurso">
+                <h4>Ref 69. Análisis de Gases de Escape</h4>
+                <div class="contenedor-img"><img src="https://images.unsplash.com/photo-1619642751034-765dfdf7c58e?q=80&w=500" alt="Análisis de Gases de Escape"></div>
+                <a href="https://www.youtube.com/watch?v=BFBp8BaG2hs" target="_blank" class="link-accion">▶️ Ver Video Tutorial de Apoyo</a>
+            </div>
+            <div class="bloque-recurso">
+                <h4>Ref 70. Banco de Pruebas Eléctricas y Baterías</h4>
+                <div class="contenedor-img"><img src="https://images.unsplash.com/photo-1541899481282-d53bffe3c35d?q=80&w=500" alt="Banco de Pruebas Eléctricas y Baterías"></div>
+                <a href="https://www.youtube.com/watch?v=BFBp8BaG2hs" target="_blank" class="link-accion">▶️ Ver Video Tutorial de Apoyo</a>
+            </div>
+            <div class="bloque-recurso">
+                <h4>Ref 71. Estación de Recarga de Aire Acondicionado</h4>
+                <div class="contenedor-img"><img src="https://images.unsplash.com/photo-1617650728468-8581e439c864?q=80&w=500" alt="Estación de Recarga de Aire Acondicionado"></div>
+                <a href="https://www.youtube.com/watch?v=BFBp8BaG2hs" target="_blank" class="link-accion">▶️ Ver Video Tutorial de Apoyo</a>
+            </div>
+            <div class="bloque-recurso">
+                <h4>Ref 72. Servicios de Afinación Mayor</h4>
+                <div class="contenedor-img"><img src="https://images.unsplash.com/photo-1486006920555-c77dce18193b?q=80&w=500" alt="Servicios de Afinación Mayor"></div>
+                <a href="https://www.youtube.com/watch?v=BFBp8BaG2hs" target="_blank" class="link-accion">▶️ Ver Video Tutorial de Apoyo</a>
+            </div>
+            <div class="bloque-recurso">
+                <h4>Ref 73. Almacén de Refacciones Originales</h4>
+                <div class="contenedor-img"><img src="https://images.unsplash.com/photo-1517524206127-48bbd363f3d7?q=80&w=500" alt="Almacén de Refacciones Originales"></div>
+                <a href="https://www.youtube.com/watch?v=BFBp8BaG2hs" target="_blank" class="link-accion">▶️ Ver Video Tutorial de Apoyo</a>
+            </div>
+            <div class="bloque-recurso">
+                <h4>Ref 74. Área de Lavado Técnico de Motores</h4>
+                <div class="contenedor-img"><img src="https://images.unsplash.com/photo-1507679799987-c73779587ccf?q=80&w=500" alt="Área de Lavado Técnico de Motores"></div>
+                <a href="https://www.youtube.com/watch?v=BFBp8BaG2hs" target="_blank" class="link-accion">▶️ Ver Video Tutorial de Apoyo</a>
+            </div>
+            <div class="bloque-recurso">
+                <h4>Ref 75. Software de Manuales de Servicio Originales</h4>
+                <div class="contenedor-img"><img src="https://images.unsplash.com/photo-1619642751034-765dfdf7c58e?q=80&w=500" alt="Software de Manuales de Servicio Originales"></div>
+                <a href="https://www.youtube.com/watch?v=BFBp8BaG2hs" target="_blank" class="link-accion">▶️ Ver Video Tutorial de Apoyo</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MÓDULO 6: SOPORTE TÉCNICO Y AUXILIO VIAL -->
+<div id="pop-emergencia" class="ventana-emergente">
+    <div class="contenido-popup">
+        <button class="btn-cerrar" onclick="cerrarPopUp('pop-emergencia')">X</button>
+        <h2>Módulo 6: Soporte Técnico y Auxilio Vial</h2>
+        <div class="contenedor-pestanas">
+            <button id="btn-t6-txt" class="tab-btn activo" onclick="cambiarTab('pop-emergencia', 't6-txt', 'btn-t6-txt')">📝 Ver Texto Técnico</button>
+            <button id="btn-t6-img" class="tab-btn" onclick="cambiarTab('pop-emergencia', 't6-img', 'btn-t6-img')">📸 Tutoriales e Imágenes (15)</button>
+        </div>
+        <div id="t6-txt" class="cuerpo-tab activo">
+            <p>Quedarse varado en la carretera debido a una avería repentina es una situación estresante que requiere cabeza fría y protocolos muy claros de seguridad vial. Si detectas vapor blanco saliendo del capó o la aguja de temperatura sube a la zona roja, es vital detener el auto de inmediato en una zona segura y apagar el motor.</p>
+            <p>Recuerda que bajo ninguna circunstancia se debe intentar abrir el tapón del radiador o del depósito de expansión mientras el motor esté caliente. El sistema se encuentra bajo una altísima presión atmosférica y el refrigerante saldrá expulsado como un chorro de agua hirviendo, causando severas quemaduras.</p>
+            <p>Si la falla es de origen eléctrico y el coche se apaga por completo sin responder a la llave, asegúrate de encender las luces intermitentes de advertencia y colocar los triángulos reflectores a distancias prudentes. En muchas ocasiones, un simple borne suelto o sulfatado en la batería interrumpe toda la energía.</p>
+            <p>Mantener un kit básico de supervivencia automotriz en la cajuela marca la diferencia entre un susto pasajero y pasar horas desamparado. Este kit debe incluir pinzas ajustables, cables pasa corriente gruesos, un fusible de repuesto para la bomba de gasolina y, por supuesto, nuestros números telefónicos de auxilio.</p>
+        </div>
+        
+        <div id="t6-img" class="cuerpo-tab">
+            <div class="bloque-recurso">
+                <h4>Ref 76. Uso Correcto de Luces de Emergencia</h4>
+                <div class="contenedor-img"><img src="https://images.unsplash.com/photo-1541899481282-d53bffe3c35d?q=80&w=500" alt="Uso Correcto de Luces de Emergencia"></div>
+                <a href="https://www.youtube.com/watch?v=g7z-ybMAD3I" target="_blank" class="link-accion">▶️ Ver Video Tutorial de Apoyo</a>
+            </div>
+            <div class="bloque-recurso">
+                <h4>Ref 77. Colocación de Triángulos de Señalización</h4>
+                <div class="contenedor-img"><img src="https://images.unsplash.com/photo-1617650728468-8581e439c864?q=80&w=500" alt="Colocación de Triángulos de Señalización"></div>
+                <a href="https://www.youtube.com/watch?v=BFBp8BaG2hs" target="_blank" class="link-accion">▶️ Ver Video Tutorial de Apoyo</a>
+            </div>
+            <div class="bloque-recurso">
+                <h4>Ref 78. Uso Seguro de Cables Pasa Corriente</h4>
+                <div class="contenedor-img"><img src="https://images.unsplash.com/photo-1486006920555-c77dce18193b?q=80&w=500" alt="Uso Seguro de Cables Pasa Corriente"></div>
+                <a href="https://www.youtube.com/watch?v=vbAJU9LBy-I" target="_blank" class="link-accion">▶️ Ver Video Tutorial de Apoyo</a>
+            </div>
+            <div class="bloque-recurso">
+                <h4>Ref 79. Puntos Seguros para Colocar el Gato Hidráulico</h4>
+                <div class="contenedor-img"><img src="https://images.unsplash.com/photo-1517524206127-48bbd363f3d7?q=80&w=500" alt="Puntos Seguros para Colocar el Gato Hidráulico"></div>
+                <a href="https://www.youtube.com/watch?v=ekS8MGrvk_s" target="_blank" class="link-accion">▶️ Ver Video Tutorial de Apoyo</a>
+            </div>
+            <div class="bloque-recurso">
+                <h4>Ref 80. Comprobación de Fusibles de Emergencia</h4>
+                <div class="contenedor-img"><img src="https://images.unsplash.com/photo-1507679799987-c73779587ccf?q=80&w=500" alt="Comprobación de Fusibles de Emergencia"></div>
+                <a href="https://www.youtube.com/watch?v=phVR95LdHsU" target="_blank" class="link-accion">▶️ Ver Video Tutorial de Apoyo</a>
+            </div>
+            <div class="bloque-recurso">
+                <h4>Ref 81. Revisión de Niveles Críticos en Ruta</h4>
+                <div class="contenedor-img"><img src="https://images.unsplash.com/photo-1619642751034-765dfdf7c58e?q=80&w=500" alt="Revisión de Niveles Críticos en Ruta"></div>
+                <a href="https://www.youtube.com/watch?v=g7z-ybMAD3I" target="_blank" class="link-accion">▶️ Ver Video Tutorial de Apoyo</a>
+            </div>
+            <div class="bloque-recurso">
+                <h4>Ref 82. Uso del Extintor en Connatos de Incendio</h4>
+                <div class="contenedor-img"><img src="https://images.unsplash.com/photo-1541899481282-d53bffe3c35d?q=80&w=500" alt="Uso del Extintor en Connatos de Incendio"></div>
+                <a href="https://www.youtube.com/watch?v=BFBp8BaG2hs" target="_blank" class="link-accion">▶️ Ver Video Tutorial de Apoyo</a>
+            </div>
+            <div class="bloque-recurso">
+                <h4>Ref 83. Cómo Actuar ante un Sobrecalentamiento</h4>
+                <div class="contenedor-img"><img src="https://images.unsplash.com/photo-1617650728468-8581e439c864?q=80&w=500" alt="Cómo Actuar ante un Sobrecalentamiento"></div>
+                <a href="https://www.youtube.com/watch?v=vbAJU9LBy-I" target="_blank" class="link-accion">▶️ Ver Video Tutorial de Apoyo</a>
+            </div>
+            <div class="bloque-recurso">
+                <h4>Ref 84. Atención Telefónica de Grúa 24/7</h4>
+                <div class="contenedor-img"><img src="https://images.unsplash.com/photo-1486006920555-c77dce18193b?q=80&w=500" alt="Atención Telefónica de Grúa 24/7"></div>
+                <a href="https://www.youtube.com/watch?v=ekS8MGrvk_s" target="_blank" class="link-accion">▶️ Ver Video Tutorial de Apoyo</a>
+            </div>
+            <div class="bloque-recurso">
+                <h4>Ref 85. Kit de Primeros Auxilios Automotriz</h4>
+                <div class="contenedor-img"><img src="https://images.unsplash.com/photo-1517524206127-48bbd363f3d7?q=80&w=500" alt="Kit de Primeros Auxilios Automotriz"></div>
+                <a href="https://www.youtube.com/watch?v=phVR95LdHsU" target="_blank" class="link-accion">▶️ Ver Video Tutorial de Apoyo</a>
+            </div>
+            <div class="bloque-recurso">
+                <h4>Ref 86. Herramientas Básicas de Supervivencia en Cajuela</h4>
+                <div class="contenedor-img"><img src="https://images.unsplash.com/photo-1507679799987-c73779587ccf?q=80&w=500" alt="Herramientas Básicas de Supervivencia en Cajuela"></div>
+                <a href="https://www.youtube.com/watch?v=g7z-ybMAD3I" target="_blank" class="link-accion">▶️ Ver Video Tutorial de Apoyo</a>
+            </div>
+            <div class="bloque-recurso">
+                <h4>Ref 87. Inspección Visual del Neumático de Refacción</h4>
+                <div class="contenedor-img"><img src="https://images.unsplash.com/photo-1619642751034-765dfdf7c58e?q=80&w=500" alt="Inspección Visual del Neumático de Refacción"></div>
+                <a href="https://www.youtube.com/watch?v=BFBp8BaG2hs" target="_blank" class="link-accion">▶️ Ver Video Tutorial de Apoyo</a>
+            </div>
+            <div class="bloque-recurso">
+                <h4>Ref 88. Desconexión Segura de la Batería</h4>
+                <div class="contenedor-img"><img src="https://images.unsplash.com/photo-1541899481282-d53bffe3c35d?q=80&w=500" alt="Desconexión Segura de la Batería"></div>
+                <a href="https://www.youtube.com/watch?v=vbAJU9LBy-I" target="_blank" class="link-accion">▶️ Ver Video Tutorial de Apoyo</a>
+            </div>
+            <div class="bloque-recurso">
+                <h4>Ref 89. Identificación de Fugas de Líquido en Carretera</h4>
+                <div class="contenedor-img"><img src="https://images.unsplash.com/photo-1617650728468-8581e439c864?q=80&w=500" alt="Identificación de Fugas de Líquido en Carretera"></div>
+                <a href="https://www.youtube.com/watch?v=ekS8MGrvk_s" target="_blank" class="link-accion">▶️ Ver Video Tutorial de Apoyo</a>
+            </div>
+            <div class="bloque-recurso">
+                <h4>Ref 90. Protocolo de Espera Segura en Ruta</h4>
+                <div class="contenedor-img"><img src="https://images.unsplash.com/photo-1486006920555-c77dce18193b?q=80&w=500" alt="Protocolo de Espera Segura en Ruta"></div>
+                <a href="https://www.youtube.com/watch?v=phVR95LdHsU" target="_blank" class="link-accion">▶️ Ver Video Tutorial de Apoyo</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer>
+    <p>&copy; 2026 Servicio de Motor Pro - Estación de Carga Activa Modular.</p>
+</footer>
+
+<script>
+function abrirPopUp(idVentana) {
+    document.getElementById(idVentana).style.display = 'flex';
+}
+
+function cerrarPopUp(idVentana) {
+    document.getElementById(idVentana).style.display = 'none';
+}
+
+function cambiarTab(idPopup, idCuerpoMostrar, idBotonActivar) {
+    const popup = document.getElementById(idPopup);
+    
+    // Ocultar cuerpos internos de esta ventana
+    const cuerpos = popup.querySelectorAll('.cuerpo-tab');
+    cuerpos.forEach(c => c.style.display = 'none');
+    
+    // Desactivar botones de esta ventana
+    const botones = popup.querySelectorAll('.tab-btn');
+    botones.forEach(b => b.classList.remove('activo'));
+    
+    // Activar lo seleccionado de inmediato
+    document.getElementById(idCuerpoMostrar).style.display = 'block';
+    document.getElementById(idBotonActivar).classList.add('activo');
+}
+
+// Cerrar al tocar en la zona exterior oscura
+window.onclick = function(event) {
+    if (event.target.classList.contains('ventana-emergente')) {
+        event.target.style.display = 'none';
+    }
+}
+</script>
+
+</body>
+</html>
